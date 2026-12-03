@@ -55,8 +55,9 @@ finish link-cli auth login (US and Canadian Link accounts only for now).
 Find a dedicated daily, weekly or monthly rental matching my request. Use my
 Coronium API key from the secret store and Content-Type: application/json to
 obtain a priced MPP challenge from POST /api/v3/payment/mpp. A 409
-spt_stock_unavailable means that plan is not sold this way and nothing was
-charged: pick another. Show me the merchant, plan, term and exact USD price.
+spt_stock_unavailable means that plan cannot be sold this way now and nothing
+was charged: pick another (on 3 Dec 2026 only the three US T-Mobile 5G plans
+were sold this way). Show me the merchant, plan, term and exact USD price.
 Wait for my approval before asking Link to pay, and send me only the
 approval_url from link-cli mpp pay (its output repeats the request headers).
 Keep the original order key and body bytes and follow that order until its

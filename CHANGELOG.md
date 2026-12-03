@@ -4,6 +4,15 @@ Each entry names the Coronium API version (OpenAPI at <https://api.coronium.io/a
 the kit was checked against. "Breaking" means an answer you may already handle changed;
 "Additive" needs no client change.
 
+## 2026.12.03b (docs) - MCP 2.4.4 and the Stripe MPP plan scope
+
+Additive. `coronium-proxy-mcp` 2.4.4 is the npm, MCP Registry and hosted version (tools and
+profile counts unchanged; the directory profile no longer names the pool catalog, whitelist
+takes up to 10 IPs or CIDR ranges, usage up to 366 days). Stripe MPP sells only some plans:
+on 3 Dec 2026 the three US T-Mobile 5G plans (24 hours, 7 days, 30 days) and no other; the
+first `POST /api/v3/payment/mpp` answers 402 for a plan it sells and `409 spt_stock_unavailable`
+for one it cannot fill, charging nothing either way. OpenAPI 3.4.1.
+
 ## 2026.12.03 (docs) - agent payments: which to use (OpenAPI 3.4.1)
 
 Additive. README "Agent payments: which to use" compares account credit / BTC / saved card,
