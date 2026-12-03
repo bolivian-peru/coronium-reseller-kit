@@ -9,7 +9,7 @@ the kit was checked against. "Breaking" means an answer you may already handle c
 Additive. README "Agent payments: which to use" compares account credit / BTC / saved card,
 Stripe MPP and x402 (USDC on Base) with the live x402 limits; llms.txt names the x402 lane.
 OpenAPI 3.4.1 gives refusals that answered `internal_error` their own codes (signup
-`email_domain_not_allowed`, `invalid_email`; get-token `invalid_credentials`; crypto-balance
+`email_domain_not_allowed`, `invalid_email`; get-token `invalid_credentials`; `/payment/buy-modems-with-crypto-balance`
 401 `insufficient_balance`, status unchanged; card `card_not_found`; x402 renew 404
 `modem_not_found`). The stale "listed from OpenAPI 3.3.17" MPP note is removed.
 
