@@ -4,6 +4,15 @@ Each entry names the Coronium API version (OpenAPI at <https://api.coronium.io/a
 the kit was checked against. "Breaking" means an answer you may already handle changed;
 "Additive" needs no client change.
 
+## 2026.12.03 (docs) - agent payments: which to use (OpenAPI 3.4.1)
+
+Additive. README "Agent payments: which to use" compares account credit / BTC / saved card,
+Stripe MPP and x402 (USDC on Base) with the live x402 limits; llms.txt names the x402 lane.
+OpenAPI 3.4.1 gives refusals that answered `internal_error` their own codes (signup
+`email_domain_not_allowed`, `invalid_email`; get-token `invalid_credentials`; crypto-balance
+401 `insufficient_balance`, status unchanged; card `card_not_found`; x402 renew 404
+`modem_not_found`). The stale "listed from OpenAPI 3.3.17" MPP note is removed.
+
 ## 2026.11.25 (docs) - simpler IPv6 guide
 
 IPv6 docs simplified to three steps; no API change. [IPv6 lines](docs/ipv6-lines.md) is
