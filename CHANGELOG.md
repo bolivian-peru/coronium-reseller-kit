@@ -4,6 +4,30 @@ Each entry names the Coronium API version (OpenAPI at <https://api.coronium.io/a
 the kit was checked against. "Breaking" means an answer you may already handle changed;
 "Additive" needs no client change.
 
+## 2026.12.04 (docs) - limits, open guides, saved-card answer
+
+Docs only; no example behaviour changed. Checked against OpenAPI 3.4.1 and the live API on
+4 Dec 2026.
+
+- Breaking for clients that branch on `card_not_found`: a `card_id` that is not one of the
+  account's own saved cards now answers `404` `card_readd_required` on `/payment/buy-with-card`
+  and `/payment/renew-with-card` ("please add your card again", nothing charged); OpenAPI 3.4.1
+  still lists `card_not_found`. `/account/card-list` lists only the account's own cards.
+- README: sign-up facts (one verification mail, the key works at once, same `200` for an
+  existing address, one account per person, stop after a refused card) and a limits table.
+- README, AGENTS.md, llms.txt: sign-up limits are 3 a minute, 10 an hour and 5 accounts a day
+  per IP address, 5 an hour per company email domain; a `429` without `Retry-After` means wait
+  at least a minute.
+- README and llms.txt: agent.md, llms.txt, x402.md and /en/agents, /en/documentation, /en/x402
+  open with no sign-in; per-app MCP setup is in agent.md "Connect by hand".
+- README: an account opened by a wallet (x402) pays with x402 and its balance only, until an
+  email is confirmed on it.
+- AGENTS.md: rule 25 (one account per person, no other card after a refusal), a
+  `card_readd_required` row and a row for lines with a longer minimum time between rotations.
+- docs/ipv6-lines.md, docs/webhook-integration.md, AGENTS.md, llms.txt: IPv6 stock wording now
+  says "available"; same meaning.
+- docs/billing-and-reconciliation.md and PROMPT.md: one sentence on `card_readd_required`.
+
 ## 2026.12.03b (docs) - MCP 2.4.4 and the Stripe MPP plan scope
 
 Additive. `coronium-proxy-mcp` 2.4.4 is the npm, MCP Registry and hosted version (tools and

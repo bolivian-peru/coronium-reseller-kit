@@ -17,7 +17,9 @@ cards listed by `GET /account/card-list` and added by a person in the dashboard)
 `max_total_usd`. They never answer `429 payment_in_progress`, and the same cart within the same
 five-minute window is not charged twice, even with a new `Idempotency-Key`: the answer is the
 first order. A declined card, or one the bank wants authenticated, answers `402` and nothing is
-charged. To turn your own confirmed USDT or BTC into credit for the `account_credit` lane, use
+charged. A saved card stays with the account that added it: a `card_id` that is not one of this
+account's cards answers `404` with `code` `card_readd_required` and nothing is charged, so the
+person adds the card again in the dashboard. To turn your own confirmed USDT or BTC into credit for the `account_credit` lane, use
 `POST /account/balance/convert` (README, "Accounts and funding without a browser").
 
 ---

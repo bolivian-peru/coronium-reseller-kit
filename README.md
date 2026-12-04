@@ -14,14 +14,16 @@ If you're an AI agent scaffolding a reseller dashboard, **read these first** in 
 
 Read the [public OpenAPI specification](https://api.coronium.io/openapi.json) or browse it in [Swagger UI](https://api.coronium.io/api-docs/). Copyable agent setup prompts (API key, MCP, SDK, REST, Stripe MPP): https://dashboard.coronium.io/en/agents. The [changelog](./CHANGELOG.md) records the API behavior and examples checked for each kit update.
 
-Prefer MCP? [`coronium-proxy-mcp`](https://github.com/coroniumio/coronium-proxy-mcp) exposes stock, account and balance-purchase tools: `npx -y coronium-proxy-mcp@2.4.4` locally, or the hosted servers `https://api.coronium.io/mcp` (22 tools, never spends) and `https://api.coronium.io/mcp/buyer` (15 tools, 20 when purchases are allowed). See [Accounts and funding without a browser](#accounts-and-funding-without-a-browser).
+Read without signing in: [agent.md](https://dashboard.coronium.io/agent.md) (the whole account by API, with the limits in section 8), [llms.txt](https://dashboard.coronium.io/llms.txt), [x402.md](https://dashboard.coronium.io/x402.md), and the pages [/en/agents](https://dashboard.coronium.io/en/agents), [/en/documentation](https://dashboard.coronium.io/en/documentation) and [/en/x402](https://dashboard.coronium.io/en/x402).
+
+Prefer MCP? [`coronium-proxy-mcp`](https://github.com/coroniumio/coronium-proxy-mcp) exposes stock, account and balance-purchase tools: `npx -y coronium-proxy-mcp@2.4.4` locally, or the hosted servers `https://api.coronium.io/mcp` (22 tools, never spends) and `https://api.coronium.io/mcp/buyer` (15 tools, 20 when purchases are allowed). See [Accounts and funding without a browser](#accounts-and-funding-without-a-browser). Step-by-step setup for Claude, Claude Code, Cursor, VS Code, ChatGPT and any other MCP client: section "Connect by hand" of [agent.md](https://dashboard.coronium.io/agent.md).
 
 ### Agent payments: which to use
 
 | Lane | Pays from | Needs | Use for |
 |---|---|---|---|
 | Account credit, BTC balance or saved card (`POST /api/v3/payment/buy-with-account-credit`, `/buy-modems-with-crypto-balance`, `/buy-with-card/{card_id}`) | The Coronium account | An API key. A person adds credit or a card in the dashboard, or the agent deposits USDT or BTC (`GET /account/crypto-balance`) and converts it with `POST /account/balance/convert` | Any plan, several lines per order and renewals |
-| Stripe MPP (`POST /api/v3/payment/mpp`, Stripe Link CLI) | The buyer's Stripe Link wallet | An API key and the buyer's Link wallet, approved with link-cli (US and Canadian Link accounts for now) | One eligible daily, weekly or monthly line per order. Only some plans: on 3 Dec 2026 Stripe MPP sold the three US T-Mobile 5G plans (24 hours, 7 days, 30 days) and no other; a plan it cannot fill answers `409 spt_stock_unavailable` on the first request, with nothing charged |
+| Stripe MPP (`POST /api/v3/payment/mpp`, Stripe Link CLI) | The buyer's Stripe Link wallet | An API key and the buyer's Link wallet, approved with link-cli (US and Canadian Link accounts for now) | One eligible daily, weekly or monthly line per order. Only some plans: on 3 Dec 2026 Stripe MPP sold the three US T-Mobile 5G plans (24 hours, 7 days, 30 days) and no other; a plan it cannot fill answers `409 spt_stock_unavailable` on the first request, with nothing charged. An account opened by a wallet (x402) pays with x402 and its balance only, until an email is confirmed on it |
 | x402, USDC on Base (`POST /api/v3/x402/buy`, `/topup`, `/renew`, `/sign-in`) | USDC in a wallet on Base | A wallet only: the paying wallet becomes the account and gets its API key in the first paid answer | A wallet-only agent: buy lines within live stock and the limits, top up or renew |
 
 x402 limits (live in [`/.well-known/x402`](https://api.coronium.io/.well-known/x402)): top-ups from $1, at most $5,000 per top-up or payment, $20,000 per wallet per 24 hours, up to 100 lines per `/x402/buy` request. Externally owned wallets only: smart-contract wallet signatures (EIP-1271/6492) are refused. An unpaid request answers `402` with a `PAYMENT-REQUIRED` challenge and charges nothing; an x402 version 2 client signs it (EIP-3009, no gas) and resends the same request with `PAYMENT-SIGNATURE`. Refunds go to the account balance only. Guide: https://dashboard.coronium.io/x402.md. Every purchase needs the buyer's yes to the exact total, sent as `max_total_usd`, and one `Idempotency-Key` per order.
@@ -115,15 +117,31 @@ An agent can open the account, fund it and buy with no dashboard visit. The acco
 
 | Method · Path | Purpose |
 |---|---|
-| `POST /api/v3/signup` | `{login, password, name, purpose?}`. Disposable and reserved email domains (including `.test`, `.example`, `.invalid`, `.localhost`) are refused. At most 5 accounts per IP address a day and 5 per uncommon email domain an hour (`429` with `Retry-After`). `name` at most 80 characters, `purpose` 500; no `<` or `>` in `name`. A verification email is sent; nothing waits for it |
+| `POST /api/v3/signup` | `{login, password, name, purpose?}`. Disposable and reserved email domains (including `.test`, `.example`, `.invalid`, `.localhost`) are refused with `400`. Limits are in the table below (`429` with `Retry-After`). `name` at most 80 characters, `purpose` 500; no `<` or `>` in `name`. One verification email is sent; nothing waits for it |
 | `POST /api/v3/get-token` | `{login, password}` (plus `code` on a two-factor account) → a session token, used once to fetch the API key below |
 | `GET https://api.coronium.io/api/v1/account/api-token` | With the session token as Bearer: `{token, expiresAt}`, the 365-day API key (the same key as Dashboard → Account → API Access) |
 | `POST https://api.coronium.io/api/v1/account/api-token/rotate` | With the current API key or a login token as Bearer: a new `{token, expiresAt}`. The old key stops at once. Use it when a key leaks |
 | `GET /api/v3/account/crypto-balance` | USDT (TRC-20) and BTC deposit addresses and balances, plus account credit. An array: `coin` is `btc`, `usdt` or `account_credit`. The first call creates missing deposit wallets |
 | `POST /api/v3/account/balance/convert` | Moves the account's own confirmed USDT and/or BTC into USD account credit, one way (BTC at the live rate, USDT 1:1). Body `{coin, amount_usd?, dry_run?}`: `coin` is `usdt`, `btc` or `all` (default `all`), `amount_usd` a number of at least 1 (single coin only), `dry_run: true` previews. A real move needs an `Idempotency-Key` header (8-128 letters, digits, `_` or `-`; a UUID works). `200` `data` = `{moved: [{coin, coin_amount, usd, rate, move_id, status, replay}], refused, account_credit_before, account_credit_after}`. A coin that cannot move now (BTC not yet confirmed, an open crypto order) is listed in `refused` with its `code`; when nothing moved the status is `409`, and less than $1 to move is `409 nothing_to_move` with `coin: "all"` (a single coin lists `NOTHING_TO_MOVE` in `refused`). A key with `.` or `:`, or longer than 128 characters, answers `400` "Invalid Idempotency-Key format" |
-| `GET /api/v3/account/card-list` | Saved cards. A person adds the card in the dashboard (Stripe) |
-| `POST /api/v3/payment/buy-with-card/{card_id}` | Buy with a saved card, same body as the balance buys (`max_total_usd`, `Idempotency-Key`). A declined card, or one the bank wants authenticated, answers `402` and nothing is charged |
-| `POST /api/v3/payment/renew-with-card/{card_id}` | Renew with a saved card; quote first with `POST /payment/renewal-quote` |
+| `GET /api/v3/account/card-list` | Saved cards, `{data: [...]}`; each card's `_id` is the `card_id`. A person adds the card in the dashboard (Stripe). A saved card stays with the account that added it: an account with no card of its own gets `{data: []}` |
+| `POST /api/v3/payment/buy-with-card/{card_id}` | Buy with a saved card, same body as the balance buys (`max_total_usd`, `Idempotency-Key`). A declined card, or one the bank wants authenticated, answers `402` and nothing is charged. A `card_id` that is not one of this account's own cards answers `404` with `code` `card_readd_required` and "Card not found. For your security, a saved card now stays with the account that added it - please add your card again. Nothing was charged." Ask the person to add the card again in the dashboard, then read `card-list` again; do not retry with another card id |
+| `POST /api/v3/payment/renew-with-card/{card_id}` | Renew with a saved card; quote first with `POST /payment/renewal-quote`. Same `404 card_readd_required` answer as above |
+
+Sign-up sends one verification mail and does not wait for the click: the API key works at once. An address that already has an account gets the same `200` answer and a notice by mail; if sign-in then fails, ask the person for the existing account's API key. One account per person. Card payments are checked for fraud: when a card is refused, stop and ask the person. Never try another card or open a second account.
+
+Limits an integration meets. The live table, with the x402 and Stripe MPP rows, is section 8 of [agent.md](https://dashboard.coronium.io/agent.md).
+
+| What | Limit | What to do |
+|---|---|---|
+| `POST /api/v3/signup` | 3 a minute and 10 an hour per IP address; 5 new accounts a day per IP address; 5 an hour per company email domain | Open one account. If the person already has one, ask for its API key |
+| `POST /api/v3/get-token` | 5 in 10 seconds, 15 a minute, 60 an hour per IP address; 10 wrong passwords in 15 minutes per account, 30 failed sign-ins an hour per IP address | Stop and ask the person. Never guess a password; use the API key |
+| Verification and password-reset mail | 3 an hour per email address | Ask the person to check the inbox and the spam folder |
+| `GET /api/v3/tariffs/available`, `/free-modems` and the other open reads | 120 a minute per IP address | Keep the answer for a minute |
+| `GET /api/v3/modems/rotate-modem-by-token/{token}` | 30 a minute per IP address | Wait for `Retry-After` |
+| `POST /api/v3/coupons/check` | See [Limits and error answers](#limits-and-error-answers) | Validate a code once and cache it |
+| Everything | 500 requests a minute per IP address | Slow down |
+
+Wait, then send the request once. Account and failed-password limits count across `/api/v1` and `/api/v3`: never change address or API prefix to get around a limit.
 
 Then buy with `POST /api/v3/payment/buy-with-account-credit` (or renew with `/payment/renew-with-account-credit`), sending `max_total_usd` and an `Idempotency-Key`. A `202` means paid and provisioning: poll `GET /api/v3/payments/{paymentId}/status`, do not order again. A confirmed BTC balance can also pay directly on `/payment/buy-modems-with-crypto-balance` and `/payment/renew-modems-with-crypto-balance`. Refunds go to the Coronium account balance. The paid 24-hour plan is the way to test a line.
 
@@ -198,13 +216,13 @@ Live since 13 Nov 2026. Branch on the HTTP status first.
 | `POST /get-token` too often from one IP address (5 in 10 s, 15 a minute, 60 an hour) or too many failed sign-ins (10 per account and network in 15 minutes, 30 per IP address in an hour) | `429` with `Retry-After` and `retry_after_seconds` | Wait that long. Use the API key instead of signing in |
 | `POST /get-token` on a two-factor account without the current `code` | `401`, `code` `two_factor_required` (counts as a failed sign-in) | Send `code`, or use the API key |
 | `POST /api/v1/create-token` | `410` | Use the API key |
-| Sign-up above 5 accounts per IP address a day or 5 per uncommon email domain an hour; reserved test domains | `429` with `Retry-After`; `400` for the domain | Create accounts only when a person asks for one |
+| Sign-up above its limits (3 a minute, 10 an hour and 5 new accounts a day per IP address; 5 an hour per company email domain); disposable or reserved email domains | `429` with `Retry-After`; `400` for the domain | Create accounts only when a person asks for one |
 | `name` over 80 characters, `company_name` over 120, `purpose` over 500, or `<` / `>` in `name` or `company_name` | `400` naming the field; nothing is cut | Shorten or clean the value |
 | A pool plan id on a line purchase route | `400 not_a_modem_tariff`, nothing charged | Pick a plan from `GET /tariffs/available` |
 | Renewal of a line whose plan is not a dedicated-line plan | `409 modem_tariff_invalid`, nothing charged | Contact support |
 | `PUT /account/webhook` with a private, internal or non-resolving host | `400 invalid_webhook_target` | Use a public `https://` URL; redirects are not followed |
 
-Every `429` carries a `Retry-After` header in seconds. Wait at least that long; do not retry sooner or switch keys or addresses to get around it.
+A rate-limit `429` carries a `Retry-After` header in seconds and the same `retry_after_seconds` in the body. Other `429`s (rotation cooldown, the x402 wallet limit) name their own `code` and may have no header: branch on the status and wait at least a minute. Wait, then send once; do not retry sooner or switch keys, addresses or API prefix to get around it. All limits: [Limits an integration meets](#accounts-and-funding-without-a-browser) above and section 8 of [agent.md](https://dashboard.coronium.io/agent.md).
 
 Hosted MCP connections (`https://api.coronium.io/mcp` and `/mcp/buyer`) end when the account password or two-factor setting changes or on "log out everywhere"; connect again. An API key used as Bearer is not affected.
 
