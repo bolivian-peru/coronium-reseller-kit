@@ -4,6 +4,12 @@ Each entry names the Coronium API version (OpenAPI at <https://api.coronium.io/a
 the kit was checked against. "Breaking" means an answer you may already handle changed;
 "Additive" needs no client change.
 
+## 2026.12.04b - example client: wait time on a 429 without Retry-After
+
+- examples/nextjs-dashboard `lib/coronium.ts`: not every `429` carries `Retry-After`. The client
+  now reads the header (seconds or an HTTP date), then `retry_after_seconds` in the body, and
+  on a `429` with neither waits 60 seconds. `tests/retry-after.test.cjs` covers each case.
+
 ## 2026.12.04 (docs) - limits, open guides, saved-card answer
 
 Docs only; no example behaviour changed. Checked against OpenAPI 3.4.1 and the live API on

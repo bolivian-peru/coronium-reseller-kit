@@ -30,6 +30,23 @@ function headers() {
     };
 }
 
+const positiveSeconds = (value: unknown): number | undefined => {
+    const n = typeof value === 'string' && value.trim() === '' ? NaN : Number(value);
+    return Number.isFinite(n) && n > 0 ? Math.ceil(n) : undefined;
+};
+
+/**
+ * Seconds to wait before trying again: the Retry-After header (seconds or an
+ * HTTP date), else `retry_after_seconds` in the body. Not every 429 carries the
+ * header, so a 429 with neither still waits 60 s. Other statuses: undefined.
+ */
+export function retryAfterSeconds(r: Response, body: any): number | undefined {
+    const header = r.headers.get('retry-after');
+    const fromHeader = positiveSeconds(header)
+        ?? (header && !/^\s*[-+]?\d/.test(header) ? positiveSeconds((Date.parse(header) - Date.now()) / 1000) : undefined);
+    return fromHeader ?? positiveSeconds(body?.retry_after_seconds) ?? (r.status === 429 ? 60 : undefined);
+}
+
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
     const url = `${BASE}${path}`;
     const r = await fetch(url, {
@@ -56,9 +73,8 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
         err.suggested_action = body?.suggested_action;
         err.retryable = body?.retryable;
         // A 503/429 may say when to come back (e.g. openvpn_profile_pending: 120 s).
-        // Every 429 carries Retry-After: wait at least that long, never retry sooner.
-        const retryAfter = Number(r.headers.get('retry-after'));
-        err.retry_after_seconds = Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : undefined;
+        // Wait at least that long, never retry sooner.
+        err.retry_after_seconds = retryAfterSeconds(r, body);
         err.request_id = body?.request_id || r.headers.get('x-request-id');
         err.body = body;
         throw err;
