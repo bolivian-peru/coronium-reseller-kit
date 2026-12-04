@@ -4,6 +4,18 @@ Each entry names the Coronium API version (OpenAPI at <https://api.coronium.io/a
 the kit was checked against. "Breaking" means an answer you may already handle changed;
 "Additive" needs no client change.
 
+## 2026.12.04b - 429 wait time in the example client; card_readd_required in OpenAPI 3.4.2
+
+Checked against OpenAPI 3.4.2.
+
+- OpenAPI 3.4.2 documents `404` `card_readd_required` on `/payment/buy-with-card` and
+  `/payment/renew-with-card` (it listed `card_not_found` until 3.4.1). Check `/account/card-list`
+  first: a mistyped or stale `card_id` gets the same answer. Handle `card_not_found` the same way.
+  AGENTS.md row updated.
+- examples/nextjs-dashboard `lib/coronium.ts`: not every `429` carries `Retry-After`. The client
+  now reads the header (seconds or an HTTP date), then `retry_after_seconds` in the body, and
+  on a `429` with no positive value in either waits 60 seconds. `tests/retry-after.test.cjs` covers each case.
+
 ## 2026.12.04 (docs) - limits, open guides, saved-card answer
 
 Docs only; no example behaviour changed. Checked against OpenAPI 3.4.1 and the live API on
