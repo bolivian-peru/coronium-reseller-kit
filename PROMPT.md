@@ -129,7 +129,9 @@ dashboard. Keep on-chain deposits under the account owner’s control.
   order time. Larger orders wait until the deposit is mined.
 - **Saved card.** Add the card in the dashboard. Then `GET /account/card-list` and
   `POST /payment/buy-with-card/{card_id}` (or `/payment/renew-with-card/{card_id}`)
-  pay with it. A person adds the card in the dashboard.
+  pay with it. A person adds the card in the dashboard. A saved card stays with the account
+  that added it: `404` with `code` `card_readd_required` means nothing was charged and the
+  person must add the card again in the dashboard; never retry with another card.
 
 No account yet? An agent can create one through the API (`POST /signup`, `POST /get-token`,
 then `GET https://api.coronium.io/api/v1/account/api-token`); see the README section

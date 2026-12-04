@@ -7,7 +7,7 @@ Three steps. Nothing else is needed.
 2. **Buy it.** Add `"require": ["ipv6"]` to any buy call (`/payment/buy-with-account-credit`,
    `/payment/buy-modems-with-crypto-balance`, `/payment/buy-with-card/{card_id}`). You get a line with
    IPv6, or `409 ipv6_unavailable` before anything is charged.
-3. **Keep it.** A line bought this way is only ever replaced by another IPv6 line. If none is free,
+3. **Keep it.** A line bought this way is only ever replaced by another IPv6 line. If none is available,
    replace answers `409 ipv6_replacement_unavailable` and your current line stays as it is.
 
 Request:
@@ -24,7 +24,7 @@ Content-Type: application/json
 `200`: the normal purchase answer (`result: "ok"`, `data[]` with the line). The `200` is the
 confirmation; there is no separate IPv6 field.
 
-`409` when no IPv6 unit is free:
+`409` when no IPv6 unit is available:
 
 ```json
 { "error": "No IPv6-capable proxies are available for this selection right now. Nothing was charged.",
