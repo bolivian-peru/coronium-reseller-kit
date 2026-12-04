@@ -6,6 +6,12 @@ the kit was checked against. "Breaking" means an answer you may already handle c
 
 ## 2026.12.04b - example client: wait time on a 429 without Retry-After
 
+Checked against OpenAPI 3.4.2.
+
+- OpenAPI 3.4.2 documents `404` `card_readd_required` on `/payment/buy-with-card` and
+  `/payment/renew-with-card` (it listed `card_not_found` until 3.4.1). Check `/account/card-list`
+  first: a mistyped or stale `card_id` gets the same answer. Handle `card_not_found` the same way.
+  AGENTS.md row and the 2026.12.04 entry updated.
 - examples/nextjs-dashboard `lib/coronium.ts`: not every `429` carries `Retry-After`. The client
   now reads the header (seconds or an HTTP date), then `retry_after_seconds` in the body, and
   on a `429` with no positive value in either waits 60 seconds. `tests/retry-after.test.cjs` covers each case.
@@ -17,8 +23,8 @@ Docs only; no example behaviour changed. Checked against OpenAPI 3.4.1 and the l
 
 - Breaking for clients that branch on `card_not_found`: a `card_id` that is not one of the
   account's own saved cards now answers `404` `card_readd_required` on `/payment/buy-with-card`
-  and `/payment/renew-with-card` ("please add your card again", nothing charged); OpenAPI 3.4.1
-  still lists `card_not_found`. `/account/card-list` lists only the account's own cards.
+  and `/payment/renew-with-card` ("please add your card again", nothing charged); OpenAPI 3.4.2
+  documents `card_readd_required`. `/account/card-list` lists only the account's own cards.
 - README: sign-up facts (one verification mail, the key works at once, same `200` for an
   existing address, one account per person, stop after a refused card) and a limits table.
 - README, AGENTS.md, llms.txt: sign-up limits are 3 a minute, 10 an hour and 5 accounts a day
