@@ -8,7 +8,7 @@ the kit was checked against. "Breaking" means an answer you may already handle c
 
 - examples/nextjs-dashboard `lib/coronium.ts`: not every `429` carries `Retry-After`. The client
   now reads the header (seconds or an HTTP date), then `retry_after_seconds` in the body, and
-  on a `429` with neither waits 60 seconds. `tests/retry-after.test.cjs` covers each case.
+  on a `429` with no positive value in either waits 60 seconds. `tests/retry-after.test.cjs` covers each case.
 
 ## 2026.12.04 (docs) - limits, open guides, saved-card answer
 

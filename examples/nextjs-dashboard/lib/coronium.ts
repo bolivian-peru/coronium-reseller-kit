@@ -31,7 +31,8 @@ function headers() {
 }
 
 const positiveSeconds = (value: unknown): number | undefined => {
-    const n = typeof value === 'string' && value.trim() === '' ? NaN : Number(value);
+    const n = typeof value === 'number' ? value
+        : typeof value === 'string' && value.trim() !== '' ? Number(value) : NaN;
     return Number.isFinite(n) && n > 0 ? Math.ceil(n) : undefined;
 };
 

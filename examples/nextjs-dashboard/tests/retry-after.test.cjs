@@ -49,6 +49,10 @@ test('a 429 with neither waits 60 seconds', async () => {
     assert.equal((await refusal(429, 'Too Many Requests')).retry_after_seconds, 60);
     assert.equal((await refusal(429, { error: 'x' }, { 'Retry-After': 'soon' })).retry_after_seconds, 60);
     assert.equal((await refusal(429, { error: 'x', retry_after_seconds: 'later' }, { 'Retry-After': '-3' })).retry_after_seconds, 60);
+    assert.equal((await refusal(429, { error: 'x', retry_after_seconds: true }, { 'Retry-After': '0' })).retry_after_seconds, 60);
+    assert.equal((await refusal(429, { error: 'x' }, { 'Retry-After': new Date(Date.now() - 60_000).toUTCString() })).retry_after_seconds, 60);
+    assert.equal((await refusal(429, { error: 'x', retry_after_seconds: '30' })).retry_after_seconds, 30);
+    assert.equal((await refusal(429, { error: 'x' }, { 'Retry-After': '1.5' })).retry_after_seconds, 2);
 });
 
 test('an HTTP-date Retry-After counts the seconds until then', async () => {
