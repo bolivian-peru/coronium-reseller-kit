@@ -22,7 +22,7 @@ proxies with these features (skip any I don't list):
   and purchase calls, renewal quote, renewal, separate HTTP/SOCKS5 endpoints,
   idempotency, and the raw OpenAPI spec at https://api.coronium.io/openapi.json
 - Error handling from the README "Limits and error answers" table: wait
-  Retry-After on every 429, treat 400 BAD_PARAMETERS as a request to fix,
+  Retry-After on every 429 (no header: wait at least a minute), treat 400 BAD_PARAMETERS as a request to fix,
   validate a coupon once with POST /coupons/check (404 = not valid) and cache it
 
 My CORONIUM_API_KEY is in .env. Deploy target: a self-hosted persistent volume.
